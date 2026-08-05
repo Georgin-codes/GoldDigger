@@ -1,0 +1,12 @@
+{
+  "name": "gold-digger",
+  "version": "1.0.0",
+  "description": "an ap to serve investment in gold",
+  "license": "ISC",
+  "author": "George",
+  "main": "server.js",
+  "type":"module",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
