@@ -1,8 +1,8 @@
 import http from "node:http"
 import {serveStatic} from './utils/serveStatic.js'
 import {getGoldPrice} from './utils/getGoldPrice.js'
-import {EventEmitter} from 'node:events'
 import {sendResponse} from './utils/sendResponse.js'
+import {eventEmitter} from './utils/events.js'
 
 const PORT=8000
 const __dirname = import.meta.dirname
@@ -12,12 +12,12 @@ setInterval(function(){
     currentPrice = getGoldPrice()
 }, 2000)
 
-const server = http.createServer((req, res)=>{
+const server = http.createServer(async (req, res)=>{
     console.log(req.url)
     if(!req.url.startsWith('/currentprice/live')){
         serveStatic(req, res, __dirname)
     }
-    else if(req.url.startsWith('/currentprice/live')){
+    else if(req.url.startsWith('/currentprice/live') && req.method==="GET"){
 
         if(req.headers.accept ==='text/event-stream'){
             res.statusCode = 200
@@ -33,9 +33,31 @@ const server = http.createServer((req, res)=>{
         else{
             const content = JSON.stringify(currentPrice)
             sendResponse(res, 200, "aplication/json", content)
+            
         }
       
        
+    }
+    else if(req.url.startsWith('/currentprice/live') && req.method==="POST"){
+        let body = ''
+        for await (const chunk of req) {
+            body += chunk
+        }
+
+        try{
+            const purchaseInfo = JSON.parse(body)
+            //confirming we got the data
+            eventEmitter.emit('show-dialogue', purchaseInfo)
+            sendResponse(res, 201, "application/json", JSON.stringify(purchaseInfo))
+        }
+        catch(err){
+            console.error(err)
+            sendResponse(res, 400, "application/json", JSON.stringify({Error : "Data didnt parsed, Invalid JSON"}))
+        }
+
+   
+        
+        
     }
 
 })
