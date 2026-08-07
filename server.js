@@ -2,7 +2,8 @@ import http from "node:http"
 import {serveStatic} from './utils/serveStatic.js'
 import {getGoldPrice} from './utils/getGoldPrice.js'
 import {sendResponse} from './utils/sendResponse.js'
-import {eventEmitter} from './utils/events.js'
+// import {eventEmitter} from './utils/events.js'
+import sanitizeHtml from 'sanitize-html'
 
 const PORT=8000
 const __dirname = import.meta.dirname
@@ -45,10 +46,11 @@ const server = http.createServer(async (req, res)=>{
         }
 
         try{
-            const purchaseInfo = JSON.parse(body)
+            const purchaseData = JSON.parse(body)
+            // const sanitizedData = sanitizeHtml(purchaseData)
             //confirming we got the data
-            eventEmitter.emit('show-dialogue', purchaseInfo)
-            sendResponse(res, 201, "application/json", JSON.stringify(purchaseInfo))
+            // eventEmitter.emit('show-dialogue', purchaseData)
+            sendResponse(res, 201, "application/json", JSON.stringify(purchaseData))
         }
         catch(err){
             console.error(err)

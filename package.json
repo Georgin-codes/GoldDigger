@@ -5,8 +5,11 @@
   "license": "ISC",
   "author": "George",
   "main": "server.js",
-  "type":"module",
+  "type": "module",
   "scripts": {
     "start": "node server.js"
+  },
+  "dependencies": {
+    "sanitize-html": "^2.17.6"
   }
 }
