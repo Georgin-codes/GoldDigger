@@ -6,8 +6,9 @@ const eventSource = new EventSource('/currentprice/live')
 const priceDisplay = document.getElementById("price-display")
 const button = document.getElementById("invest-btn")
 const userInput = document.getElementById("investment-amount") 
-const purchaseInfo = document.getElementById('outputs')
-const closeBtn = document.getElementById('close-btn')
+const summary = document.getElementById('summary')
+const dialogue = document.getElementById('outputs')
+
 // const eventEmitter = new EventEmitter()
 
 
@@ -34,7 +35,9 @@ button.addEventListener("click", async function(event){
 
         const data = await res.json()
 
-        const investedAmount = userInput.value
+        const investedAmount = Number(userInput.value)
+
+        // console.log(`invested amount:${investedAmount}, type: ${typeof(investedAmount)}`)
         
         if(investedAmount>0){
             console.log(`Invested Amount: ${investedAmount}`)
@@ -45,18 +48,17 @@ button.addEventListener("click", async function(event){
                 const response = await fetch('/currentprice/live', {
                     method:"POST",
                     headers:{"Content-Type":"application/json"},
-                    body:JSON.stringify({goldPrice:currentGoldPrice, Amount:investedAmount})
+                    body:JSON.stringify({goldPrice:currentGoldPrice, Amount:investedAmount, Weight:weight})
                 })
                 if(response.ok){
-
                     let string = `<h2>Summary</h2>
                                 <p id="investment-summary">You just bought ${weight} ounces (oz) for $${investedAmount}. \n You will receive documentation shortly.</p>
-                                <button aria-label="Close dialog and return to main page" autofocus>OK</button>`
-                    purchaseInfo.innerHTML = string
-                    purchaseInfo.style.display = "block"
+                                `
+                    summary.innerHTML = string
+                   
+                    dialogue.classList.add('display')
                     const data = await response.json()
                     console.log(data)
-
                 }
                
 
@@ -80,7 +82,8 @@ button.addEventListener("click", async function(event){
   
 })
 
-closeBtn.addEventListener("click", function(){
-    purchaseInfo.style.display = "none"
+ const closeBtn = document.getElementById('close-btn')
+ closeBtn.addEventListener("click", function(){
+      dialogue.classList.remove('display')
 
 })

@@ -205,3 +205,7 @@ dialog button {
             #666);
     opacity: 0.50;
 }
+
+.display{
+    display:block;
+}

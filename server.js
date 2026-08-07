@@ -2,8 +2,11 @@ import http from "node:http"
 import {serveStatic} from './utils/serveStatic.js'
 import {getGoldPrice} from './utils/getGoldPrice.js'
 import {sendResponse} from './utils/sendResponse.js'
-// import {eventEmitter} from './utils/events.js'
-import sanitizeHtml from 'sanitize-html'
+import {eventEmitter} from './utils/events.js'
+import {sanitize} from './utils/sanitizeData.js'
+import {writeData} from './utils/writeData.js'
+
+
 
 const PORT=8000
 const __dirname = import.meta.dirname
@@ -14,7 +17,7 @@ setInterval(function(){
 }, 2000)
 
 const server = http.createServer(async (req, res)=>{
-    console.log(req.url)
+    // console.log(req.url)
     if(!req.url.startsWith('/currentprice/live')){
         serveStatic(req, res, __dirname)
     }
@@ -47,10 +50,13 @@ const server = http.createServer(async (req, res)=>{
 
         try{
             const purchaseData = JSON.parse(body)
-            // const sanitizedData = sanitizeHtml(purchaseData)
+            const sanitizedData = sanitize(purchaseData)
+            //writing data to data.json
+            const purchaseInfo = await writeData(sanitizedData)
+            const result = eventEmitter.emit('send-pdf', purchaseInfo)
+            // console.log(result)
             //confirming we got the data
-            // eventEmitter.emit('show-dialogue', purchaseData)
-            sendResponse(res, 201, "application/json", JSON.stringify(purchaseData))
+            sendResponse(res, 201, "application/json", JSON.stringify(sanitizedData))
         }
         catch(err){
             console.error(err)
